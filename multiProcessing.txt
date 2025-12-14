@@ -1,0 +1,34 @@
+// Multiprocessing benzetimi: Farklı süreçler başlatma (ProcessBuilder ile)
+import java.io.*;
+
+public class MultiprocessingDemo {
+    public static void main(String[] args) throws Exception {
+        // Basit bir komut ile başka bir Java programını çalıştırabiliriz.
+        // Örneğin, aynı klasörde bulunan WorkerJar veya WorkerMain sınıfını çalıştıran bir sınıf olabilir.
+        // Bu örnek, kendi içinde çalışan iki ayrı komutu başlatır.
+        Process p1 = new ProcessBuilder("bash", "-lc", "echo 'Worker 1 çalışıyor'; sleep 1; echo 'Worker 1 tamamlendi'").start();
+        Process p2 = new ProcessBuilder("bash", "-lc", "echo 'Worker 2 çalışıyor'; sleep 2; echo 'Worker 2 tamamlendi'").start();
+
+        // Çıktıları okuma
+        printStream(p1.getInputStream(), "P1");
+        printStream(p2.getInputStream(), "P2");
+
+        int exit1 = p1.waitFor();
+        int exit2 = p2.waitFor();
+        System.out.println("Worker 1 çıkış kodu: " + exit1);
+        System.out.println("Worker 2 çıkış kodu: " + exit2);
+    }
+
+    private static void printStream(InputStream is, String label) {
+        new Thread(() -> {
+            try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(is))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    System.out.println("[" + label + "] " + line);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+}
